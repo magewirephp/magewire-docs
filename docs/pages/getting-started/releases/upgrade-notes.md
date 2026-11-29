@@ -4,6 +4,118 @@ These notes cover upgrades between Magewire V3 releases. Minor releases are back
 but they can change default presentation, layout structure, and companion package requirements. For a move from V1,
 see [Upgrade](../upgrade.md).
 
+## 3.7.2 to 3.8.0
+
+3.8.0 adds `redirectRoute()` and fixes a set of production, multi-store, CSP, and V1-compatibility bugs. It removes no
+documented API. Coming from 3.7.1 or earlier, apply [3.7.1 to 3.7.2](#371-to-372) first.
+
+### Check the companion packages first
+
+| Package | Latest release | Accepts 3.8.0 |
+|---|---|---|
+| `magewirephp/magewire-hyva-theme` | 3.1.2 (requires `>=3.7`) | Yes, but see [legacy browser events](#legacy-browser-events) |
+| `magewirephp/magewire-hyva-checkout` | 3.1.1 (requires `~3.7.1`) | **No** |
+| `magewirephp/magewire-admin` | 3.0.0 (requires `^3.0`) | Yes |
+
+!!! warning "Hyvä Checkout projects stay on 3.7.2 for now"
+    `~3.7.1` allows 3.7.x only, so Composer cannot install 3.8.0 next to `magewirephp/magewire-hyva-checkout` 3.1.1.
+    Stay on 3.7.2 until a checkout release accepts 3.8.
+
+    Do not force the upgrade. Checkout 3.1.0 requires `>=3.7`, so a root requirement of `^3.8` can make Composer
+    downgrade the checkout package to 3.1.0 and drop the 3.1.1 fix for
+    [newly mounted components](../../theming/hyva-checkout-bc.md). If `composer update` proposes that downgrade,
+    discard the lockfile change.
+
+### Update the package
+
+```shell
+composer update magewirephp/magewire --with-all-dependencies
+composer show magewirephp/magewire
+bin/magento setup:upgrade
+```
+
+If a root-level constraint holds core on 3.7, raise it, for example to `^3.8`. In production mode, also compile DI and
+deploy static content as usual.
+
+### Legacy browser events
+
+Before 3.8.0, V1's `dispatchBrowserEvent()` forwarded to `dispatch()`. Since 3.8.0, core keeps each call in the
+component's legacy browser-event queue with its original `event` and `data`, and a companion package delivers it with
+V1's `event.detail` shape: `{}` for no data, `{id: 5}` for an associative array or object, and `"saved"` for a
+string.
+
+!!! danger "Not delivered with `magewirephp/magewire-hyva-theme` 3.1.2"
+    The browser handler for that queue ships in the next `magewirephp/magewire-hyva-theme` release. With 3.1.2 or
+    without the theme package, `dispatchBrowserEvent()` calls do not reach the browser, and no error is raised.
+
+Before you upgrade, search for `dispatchBrowserEvent(`. For each call, either wait for the theme release or move to
+`dispatch()` with named arguments, which reaches the browser as a normal component event:
+
+```php
+// V1
+$this->dispatchBrowserEvent('address-saved', ['id' => $addressId]);
+
+// V3
+$this->dispatch('address-saved', id: $addressId);
+```
+
+A browser listener reads `event.detail.id` in both cases. See [Events](../../essentials/events.md#browser-listeners).
+
+### Update URI follows the store base URL
+
+`utils()->magewire()->getUpdateUri()` now starts with the path of the store's base URL. A store at the domain root still
+posts to `/magewire/update`. A store with its code in the URL, such as `/de/`, or one installed in a subdirectory
+posts to `/de/magewire/update`. Before 3.8.0, those stores redirected every update, and components stopped updating.
+
+Code that hard-codes `/magewire/update` should read the value from `getUpdateUri()`. A subclass that overrides
+`getUpdateUri()` and calls the parent now receives the prefixed path.
+
+### Behavior fixes to check
+
+- **Event targets.** `dispatch(...)->to('layout.block.name')`, `emitTo()`, and `emitToRefresh()` now target the
+  component rendered by that layout block. Before 3.8.0, they failed the update with an error. A name that does not
+  match Magento's layout name format throws `InvalidArgumentException`. See
+  [Target one component](../../essentials/events.md#target-one-component).
+- **Plugins on components.** A Magento plugin on a component class, or on one of its methods, no longer hides class or
+  method attributes. A plugged component that silently lost `#[HandleBackwardsCompatibility(enabled: false)]`,
+  `#[Lazy]`, or `#[On]` now behaves as its attributes declare. Retest those components.
+- **Inherited BC attribute.** `#[HandleBackwardsCompatibility]` on a parent class now applies to its subclasses,
+  including `enabled: false`. The nearest declaration in the class hierarchy wins.
+- **Own view models.** A block that has its own `view_model` keeps it, even when it does not implement
+  `MagewireViewModelInterface`. Before 3.8.0, this threw `InvalidArgumentException`. That block's template cannot reach Magewire's utilities through
+  `view_model`. See [View Model & Utilities](../../essentials/view-model.md#how-it-gets-there).
+- **Flash message types.** `make($message, FlashMessageType::Error)`, `dispatchErrorMessage()`,
+  `dispatchWarningMessage()`, `dispatchSuccessMessage()`, and `dispatchMessage('error', ...)` now show the requested
+  type. Before 3.8.0, they showed a notice. Remove any plugin that applied the type as a workaround.
+- **CSP hashes.** On full-page-cacheable pages, Magewire now hashes an inline script exactly as it is rendered, so a
+  browser enforcing CSP accepts it. Remove any workaround that allowed Magewire's inline scripts another way.
+- **Compiled DI.** Runtime types are created through Magento's object manager, not a generated `...Factory` class.
+  Pages that worked in developer mode and failed after `setup:di:compile` with a missing factory class now work.
+- **Complex flash messages.** A complex Magento message, such as one from `addComplexSuccessMessage()`, rendered on a
+  page with a Magewire component no longer causes a `TypeError` and an HTTP 500.
+
+### V1 compatibility
+
+These changes apply to every component, whether or not it has `#[HandleBackwardsCompatibility]`:
+
+- `emit()`, `emitUp()`, `emitSelf()`, `emitTo()`, `emitToRefresh()`, and `emitToRefreshUp()` pass every extra argument
+  to the listener, as V1 did. `emit('event', 'foo', 'bar')` calls the listener with `'foo'` and `'bar'`.
+- `redirect($path, $params)` with an array as the second argument resolves a Magento route, or adds the parameters
+  as a query to an absolute URL, as V1 did. It is deprecated: use [`redirectRoute()`](../../features/redirects.md#redirect-to-a-magento-route) in new code.
+- `skipRender(false)` cancels an earlier `skipRender()` call. It is deprecated: decide whether to render before calling
+  `skipRender()`.
+
+See [Deprecated V1 helpers](../../essentials/backwards-compatibility.md#deprecated-v1-helpers).
+
+### New, optional
+
+- [`redirectRoute()`](../../features/redirects.md#redirect-to-a-magento-route) builds a redirect from a Magento route,
+  route parameters, `_query`, `_fragment`, and `_secure`.
+
+See Magewire's
+[3.8.0 changelog](https://github.com/magewirephp/magewire/blob/3.8.0/CHANGELOG.md) and
+[compatibility guide](https://github.com/magewirephp/magewire/blob/3.8.0/UPGRADING.md).
+
 ## 3.7.1 to 3.7.2
 
 !!! danger "Security release"

@@ -1,18 +1,21 @@
 # Magewire PHP 3
 
-!!! danger "Security release: upgrade to Magewire 3.7.2"
+!!! danger "Security release: upgrade to Magewire 3.7.2 or later"
     Security advisory
     [GHSA-64j9-rg74-hqc7](https://github.com/magewirephp/magewire/security/advisories/GHSA-64j9-rg74-hqc7)
     (High) affects Magewire 3.0.0 through 3.7.1. A visitor who can load a page with a Magewire component could call
     public methods inherited from Magewire's base component that the component never exposed as actions.
 
-    Upgrade every environment to 3.7.2, including production, staging, development, local, demo, and test
+    Upgrade every environment to 3.7.2 or later, including production, staging, development, local, demo, and test
     installations. Agencies should also check client projects, lockfiles, and deployment images.
 
     ```shell
-    composer update magewirephp/magewire:3.7.2 --with-all-dependencies
+    composer update magewirephp/magewire --with-all-dependencies
     composer show magewirephp/magewire
     ```
+
+    Hyvä Checkout projects resolve to 3.7.2. Other projects can move to 3.8.0; read its
+    [upgrade notes](pages/getting-started/releases/upgrade-notes.md#372-to-380) first.
 
     Custom components that call inherited Magewire helpers from the browser or from event listeners may need a small
     change. See [Upgrade notes](pages/getting-started/releases/upgrade-notes.md#371-to-372).

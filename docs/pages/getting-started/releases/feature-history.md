@@ -8,6 +8,67 @@ Versions not included in this log indicate releases where no new features were i
 
 When upgrading between V3 releases, also read the [Upgrade notes](upgrade-notes.md).
 
+## 3.8.0
+
+!!! warning "Check companion packages before upgrading"
+    `magewirephp/magewire-hyva-checkout` 3.1.1 does not accept 3.8.0, and V1 `dispatchBrowserEvent()` calls are not
+    delivered with `magewirephp/magewire-hyva-theme` 3.1.2. See [Upgrade notes](upgrade-notes.md#372-to-380).
+
+- **Magento route redirects**
+
+  `redirectRoute()` builds the target with Magento's URL builder and accepts Magento route parameters such as
+  `_query`, `_fragment`, and `_secure`. V1's `redirect($path, $params)` form works again as a deprecated
+  compatibility call. See [Redirects](../../features/redirects.md#redirect-to-a-magento-route).
+
+- **Events target components by layout block name**
+
+  `dispatch('event')->to('layout.block.name')`, V1's `emitTo()`, and `emitToRefresh()` no longer fail the update
+  request with an error. Invalid names throw `InvalidArgumentException`. See
+  [Events](../../essentials/events.md#target-one-component).
+
+- **Store base URL in the update URI**
+
+  `getUpdateUri()` now starts with the store base URL path, so stores with a store code in their URLs, such as
+  `/de/`, or a subdirectory installation post updates to `/de/magewire/update` instead of being redirected. See
+  [View Model & Utilities](../../essentials/view-model.md#magewire-utils-magewire).
+
+- **CSP hashes match inline scripts**
+
+  On full-page-cacheable pages with CSP enforced, Magewire's inline scripts are no longer blocked. The hash is now
+  calculated from the script exactly as it is rendered. See [Fragments](../../concepts/fragments.md#the-script-fragment).
+
+- **Attributes on components with Magento plugins**
+
+  A plugin on a component class or one of its methods no longer hides `#[HandleBackwardsCompatibility]`, `#[Lazy]`,
+  `#[On]`, or other attributes. A subclass now inherits its parent's `#[HandleBackwardsCompatibility]` setting. See
+  [Backwards Compatibility](../../essentials/backwards-compatibility.md#per-component-the-handlebackwardscompatibility-attribute).
+
+- **Blocks keep their own `view_model`**
+
+  A block that already has a `view_model` that is not Magewire's keeps it. Before, this threw
+  `InvalidArgumentException`, which hid the block in production and failed the page in developer mode. See
+  [View Model & Utilities](../../essentials/view-model.md#how-it-gets-there).
+
+- **Flash message types**
+
+  `magewireFlashMessages()->make($message, $type)`, `dispatchErrorMessage()`, and the other typed shortcuts now
+  show the requested type instead of always showing a notice. See
+  [Magento flash messages](../examples/magento-flash-messages.md#named-messages-avoiding-duplicates).
+
+- **V1 compatibility fixes**
+
+  `emit()` and the other `emit*()` helpers pass every extra argument to the listener, as V1 did.
+  `skipRender(false)` cancels an earlier `skipRender()` call, as deprecated compatibility behavior.
+  `dispatchBrowserEvent()` keeps its original payload for a companion package to deliver. See
+  [Backwards Compatibility](../../essentials/backwards-compatibility.md#deprecated-v1-helpers).
+
+- **Production mode and layout fixes**
+
+  Runtime types are created through Magento's object manager instead of generated factories, which
+  `setup:di:compile` does not create. Components created through the component registry now receive constructor
+  dependencies. A complex Magento flash message rendered on a page with a Magewire component no longer causes a
+  `TypeError` and an HTTP 500.
+
 ## 3.7.2
 
 - **Security release**

@@ -77,7 +77,7 @@ button click does not prove the server-side guard.
 
 ## Compatibility matrix
 
-Magewire 3.7's production workflow verifies these representative builds:
+Magewire 3.8's production workflow verifies these representative builds:
 
 | Distribution | Release | PHP |
 |---|---:|---:|

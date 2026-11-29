@@ -28,7 +28,11 @@ $viewModel = $this->magewireViewModel();
 !!! info "Why a bound view model, not a global `$magewireViewModel`?"
     Binding it as a block argument means a block keeps working even when it's moved out of the
     `magewire` wrapper: no template changes needed. A global template variable wouldn't survive that
-    move. If you set your own `view_model`, it must implement `MagewireViewModelInterface`.
+    move.
+
+A block that already has a `view_model` keeps it, whatever its class. Its template cannot reach Magewire's
+utilities through `view_model`, so call `utils()` only in templates whose `view_model` implements
+`MagewireViewModelInterface`. Before Magewire 3.8.0, a view model of another class threw `InvalidArgumentException`.
 
 ## The `utils()` entry point
 
@@ -64,7 +68,7 @@ Access to the Magewire runtime and configuration:
 | Method | Returns |
 |---|---|
 | `config()` | The Magewire system configuration object. |
-| `getUpdateUri()` | The `/magewire/update` endpoint URL. |
+| `getUpdateUri()` | The update endpoint path, prefixed with the store base URL path. |
 | `logger()` | The PSR logger. |
 | `canRequireMagewireJsLibrary()` | Whether the JS library still needs to be required on this page. |
 | `mechanisms()` | The mechanisms registry helper. |
@@ -76,9 +80,12 @@ $magewire = $viewModel->utils()->magewire();
 $updateUri = $magewire->getUpdateUri();
 ```
 
-The runtime uses the update URI for component requests. If your integration
-needs it, read it from this utility instead of hard-coding `/magewire/update`;
-the admin route has a different prefix.
+The runtime uses the update URI for component requests. For a store at the
+domain root, it is `/magewire/update`. Since Magewire 3.8.0, it starts with the
+path of the store's base URL, so a store with its code in the URL, such as
+`/de/`, or a subdirectory installation posts to `/de/magewire/update`. If your
+integration needs it, read it from this utility instead of hard-coding
+`/magewire/update`; the admin route has a different prefix too.
 
 ## Security: `utils()->security()`
 

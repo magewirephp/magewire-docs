@@ -150,7 +150,7 @@ public function updatedReviewPage(int $page): void
 
 ## Current limitations
 
-As of Magewire 3.7, pagination deliberately covers component state and navigation only:
+As of Magewire 3.8, pagination deliberately covers component state and navigation only:
 
 - page numbers are not synchronized with the browser URL or query string;
 - a reload starts the component at page `1` unless the component restores state itself;
