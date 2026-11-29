@@ -12,7 +12,7 @@ attribute.
 ```
 
 !!! warning "Add the hiding rule"
-    Magewire 3.7 removes the `wire:cloak` attribute when it initializes, but its [core stylesheet](../theming/styles.md) only defines the equivalent `x-cloak` rule. Add the following
+    Magewire 3.8 removes the `wire:cloak` attribute when it initializes, but its [core stylesheet](../theming/styles.md) only defines the equivalent `x-cloak` rule. Add the following
     rule to your theme until core supplies it:
 
     ```css

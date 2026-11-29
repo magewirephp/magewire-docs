@@ -2,7 +2,7 @@
 
 {{ include("admonition/livewire-reference.md", reference_url="https://livewire.laravel.com/docs/3.x/upgrading") }}
 
-This page covers upgrading from Magewire V1 to V3. For upgrades between V3 releases, such as 3.6 to 3.7, see
+This page covers upgrading from Magewire V1 to V3. For upgrades between V3 releases, such as 3.7 to 3.8, see
 [Upgrade notes](releases/upgrade-notes.md). Read this page top-to-bottom the first time, then use it as a reference. Copy the checklist at the end into a ticket or PR description when you start the work.
 
 ## TL;DR
@@ -29,7 +29,7 @@ See [Versioning](versioning.md) for the full versioning scheme, including how su
 
 Before running `composer update`, bring the surrounding environment up to spec.
 
-- **Magento or Mage-OS** on a release line supported by the selected Magewire tag. Magewire 3.7's tested floor is Magento Open Source 2.4.6-p15 or Mage-OS 1.3.1.
+- **Magento or Mage-OS** on a release line supported by the selected Magewire tag. Magewire 3.8's tested floor is Magento Open Source 2.4.6-p15 or Mage-OS 1.3.1.
 - **PHP** `8.2` or later.
 - **Composer 2**.
 - **A compatible theme integration.** Magewire bundles Alpine, while the compatibility package coordinates it with the theme's own loader.
@@ -47,6 +47,11 @@ bin/magento setup:di:compile          # production mode only
 bin/magento setup:static-content:deploy   # production mode only
 bin/magento cache:flush
 ```
+
+`^3.7.2` installs the newest release your other packages allow. Magewire 3.8.0 restores several V1 behaviors, such as
+`emit()` arguments, `emitTo()` by layout name, and `redirect($path, $params)`, but `magewirephp/magewire-hyva-checkout`
+3.1.1 does not accept it, and `dispatchBrowserEvent()` needs a newer Hyvä theme package. See
+[Upgrade notes](releases/upgrade-notes.md#372-to-380).
 
 If you use the admin integration (new in V3), also install:
 
@@ -168,7 +173,7 @@ public function refresh(): void { /* … */ }
 
 `$listeners` still works (the base `Component` class still reads it) but is discouraged. `#[On]` gives better IDE support and lets a single method respond to multiple events via multiple attributes.
 
-Dispatch from PHP with `$this->dispatch('event-name', foo: 'bar')`. This replaces V1's `$this->emit('event-name', ['foo' => 'bar'])`. The BC trait keeps `emit`, `emitUp`, `emitSelf`, and `emitTo` available, but they are thin wrappers around `dispatch()` now.
+Dispatch from PHP with `$this->dispatch('event-name', foo: 'bar')`. This replaces V1's `$this->emit('event-name', ['foo' => 'bar'])`. The BC trait keeps `emit`, `emitUp`, `emitSelf`, and `emitTo` available, but they are thin wrappers around `dispatch()` now. Since Magewire 3.8.0 they pass every extra argument to the listener, as V1 did, and `emitTo()` targets a component by its layout block name. See [Deprecated V1 helpers](../essentials/backwards-compatibility.md#deprecated-v1-helpers).
 
 ### Only your own public methods are browser actions
 
@@ -218,7 +223,9 @@ The V3 `commit` hook is callback-based: the before half runs synchronously; the 
 | `$this->emitUp('e', ...)` | `$this->dispatch('e', ...)` | V3 events bubble by default; there is no `up()` modifier. |
 | `$this->emitSelf('e', ...)` | `$this->dispatch('e', ...)->self()` | V1 kept; prefer `->self()` chain. |
 | `$this->emitTo('other', 'e', …)` | `$this->dispatch('e', ...)->to('other')` | V1 kept; prefer `->to()` chain. |
-| `$this->dispatchBrowserEvent('e', …)` | `$this->dispatch('e', ...)` and a browser event listener | V1 helper remains deprecated on the base component. `Component::js()` is not active. |
+| `$this->dispatchBrowserEvent('e', …)` | `$this->dispatch('e', ...)` and a browser event listener | V1 helper remains deprecated on the base component. Since 3.8.0, a companion package must deliver it; `magewirephp/magewire-hyva-theme` 3.1.2 does not. `Component::js()` is not active. |
+| `$this->redirect($path, $params)` | `$this->redirectRoute($route, $params)` | V1 form deprecated; works since 3.8.0. See [Redirects](../features/redirects.md#redirect-to-a-magento-route). |
+| `$this->skipRender(false)` | Call `skipRender()` only when rendering is not needed | V1 form deprecated; cancels an earlier `skipRender()` since 3.8.0. |
 | `$this->getPublicProperties()` | `$this->all()` | V1 kept under BC trait. |
 | `public $this->id` | `$this->id()` / `$this->getId()` | The deprecated public property currently remains on every base component through the BC trait. |
 
@@ -245,7 +252,7 @@ V3 adds more lifecycle hooks than V1 exposed. All are optional:
 
 V1's `hydrate()` / `dehydrate()` signatures survive, while V3 adds per-property variants and `booted()`.
 The framework calls trait `initialize*` hooks internally, but a plain `initialize()` method on the component is not a
-public lifecycle hook in Magewire 3.7.
+public lifecycle hook in Magewire 3.8.
 
 ### `updating` / `updated` argument order
 
@@ -348,7 +355,7 @@ If you registered a V1 "feature" as a plugin or observer, consider whether it sh
 V1 had a `HydratorInterface`. V3 uses **Synthesizers**: classes that explain how to serialise and deserialise a given type across the snapshot boundary.
 
 Magewire ships synthesizers for scalars, arrays, `\stdClass`, and backed enums. A
-`\Magento\Framework\DataObject` synthesizer is registered too, but its Magewire 3.7 array-cast implementation does
+`\Magento\Framework\DataObject` synthesizer is registered too, but its Magewire 3.8 array-cast implementation does
 not guarantee a correct round trip for normal DataObject state. Keep that state in a public array until the
 implementation is corrected. For custom value objects, write a `Synth` and register it:
 

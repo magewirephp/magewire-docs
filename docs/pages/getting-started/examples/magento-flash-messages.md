@@ -104,6 +104,10 @@ $this->magewireFlashMessages()->make(__('Saved %1 items.', $count))->asSuccess()
 
 ### Named messages (avoiding duplicates)
 
+The second argument of `make()` sets the type, as an alternative to a builder. Before Magewire 3.8.0 it was ignored,
+and the message showed as a notice. The component shortcuts `dispatchErrorMessage()`, `dispatchWarningMessage()`,
+`dispatchSuccessMessage()`, and `dispatchMessage($type, $message)` had the same problem.
+
 `make()` accepts a name as its third argument. Re-using a name replaces rather than appends, which is handy
 when an action can run repeatedly within one request:
 

@@ -78,6 +78,25 @@ Bind each class to its own layout block using the
 The listener can now appear elsewhere on the page without changing the picker.
 Use descriptive event names if several integrations share a page.
 
+## Target one component
+
+By default, every component on the page that listens for the event receives it. To send it to one component, chain
+`to()` with that component's name. In Magewire, a component is named after its layout block:
+
+```php
+$this->dispatch('category-selected', categoryId: $categoryId)->to('vendor.category.summary');
+
+// Re-render one component without calling a listener method.
+$this->dispatch('$refresh')->to('vendor.category.summary');
+```
+
+Chain `self()` instead to deliver the event only to the component that dispatched it.
+
+Since Magewire 3.8.0, `to()` accepts any layout block name. Before 3.8.0, a layout name failed the update request with
+an error. A name must follow Magento's layout naming rules: an ASCII letter or digit, then letters, digits,
+underscores, hyphens, or dots. Any other string, including an empty one, throws `InvalidArgumentException`. To target
+a block that was named in PHP outside those rules, pass its component instance to `to()` instead.
+
 <a id="listener-targets"></a>
 
 ## Choose a listener method
@@ -110,8 +129,9 @@ window.addEventListener('category-selected', event => {
 
 Put production listeners in a [compatibility module](../theming/compatibility-module.md)
 and wrap inline scripts in a [Script fragment](../concepts/fragments.md#the-script-fragment).
-The old `emit*()` helpers are V1 migration APIs; new components use
-`dispatch()`, and `#[On]` rather than the `$listeners` property.
+The old `emit*()` and `dispatchBrowserEvent()` helpers are V1 migration APIs;
+new components use `dispatch()`, and `#[On]` rather than the `$listeners`
+property. See [Deprecated V1 helpers](backwards-compatibility.md#deprecated-v1-helpers).
 
 ## Per-placement listeners
 

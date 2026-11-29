@@ -115,7 +115,7 @@ public function getUpdateUri(): string
 }
 ```
 
-Storefront Magewire posts to `/magewire/update`. In admin, it needs to post to `/{adminFrontName}/magewire/update` so Magento's router matches the admin routes config. This override reads the configured admin frontName from `env.php` at runtime.
+Storefront Magewire posts to the store base URL path followed by `magewire/update`, which is `/magewire/update` for a store at the domain root. In admin, it needs to post to `/{adminFrontName}/magewire/update` so Magento's router matches the admin routes config. This override reads the configured admin frontName from `env.php` at runtime and prepends it to the core value.
 
 ## Request flow
 
