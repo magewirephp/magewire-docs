@@ -19,6 +19,13 @@ example, stopped the browser from calling methods inherited from Magewire's base
 
 Magewire V2 never existed. Magewire V1 was built on Livewire V2, which created persistent version confusion: a "Magewire 1" that was effectively at Livewire's v2 feature line. V3 aligns Magewire's major version with Livewire's, so V2 was skipped entirely. Going forward, Magewire's major version tracks Livewire's.
 
+## Magewire 1.x maintenance
+
+Magewire 1.x is in maintenance mode. It receives security releases when necessary, but no new features or regular bug
+fixes. The latest release is 1.13.4, which fixes
+[GHSA-jhmg-c9pm-87m6](https://github.com/magewirephp/magewire/security/advisories/GHSA-jhmg-c9pm-87m6). Keep 1.x
+installations on the latest 1.x release while you plan an [upgrade to Magewire 3](upgrade.md).
+
 ## What a `3.x.x` tag means
 
 A `3.x.x` version is **not** just the core `magewirephp/magewire` package. It means one of two things:

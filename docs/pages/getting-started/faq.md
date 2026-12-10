@@ -43,6 +43,11 @@ fixes are planned. Upgrade to Magewire 3 for ongoing development and support.
 Report suspected vulnerabilities privately under the repository's security
 policy.
 
+The latest 1.x release is 1.13.4, a security release for
+[GHSA-jhmg-c9pm-87m6](https://github.com/magewirephp/magewire/security/advisories/GHSA-jhmg-c9pm-87m6) (High).
+Install it on every environment that still runs Magewire 1.x, including while a migration to V3 is in progress. See
+[Security advisories](../advanced/security.md#security-advisories).
+
 ## Does V3 contain every V1 feature?
 
 There is no permanent one-to-one feature checklist: V3 replaces some V1 behavior, ports some through its compatibility
