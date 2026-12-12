@@ -5,6 +5,18 @@
 This page covers upgrading from Magewire V1 to V3. For upgrades between V3 releases, such as 3.7 to 3.8, see
 [Upgrade notes](releases/upgrade-notes.md). Read this page top-to-bottom the first time, then use it as a reference. Copy the checklist at the end into a ticket or PR description when you start the work.
 
+!!! danger "Patch Magewire 1.x first"
+    Magewire 1.13.3 and earlier are affected by
+    [GHSA-jhmg-c9pm-87m6](https://github.com/magewirephp/magewire/security/advisories/GHSA-jhmg-c9pm-87m6) (High).
+    A migration takes time, so upgrade every environment that still runs 1.x to 1.13.4 now rather than waiting for V3:
+
+    ```shell
+    composer update magewirephp/magewire:1.13.4 --with-all-dependencies
+    composer show magewirephp/magewire
+    ```
+
+    1.13.4 makes no other functional changes, so it does not affect the migration steps below.
+
 ## TL;DR
 
 1. Upgrade PHP, Magento, and Composer requirements.

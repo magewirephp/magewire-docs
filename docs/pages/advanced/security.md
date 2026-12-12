@@ -41,7 +41,20 @@ key. Do not disable `FormKey` on the Magewire route.
 
 Each snapshot carries an HMAC checksum signed with the Magento crypt key (`app/etc/env.php` → `crypt/key`). The checksum authenticates the snapshot's integrity; it does not authorise the user. Always check permissions inside actions.
 
-Public properties are browser-controlled state. Magewire 3.8 does not provide a documented locked-property attribute,
+Magewire 3 rejects an update request whose snapshot has no checksum, and verifies the checksum before it reconstructs
+the component.
+
+!!! danger "Magewire 1.13.3 and earlier"
+    Magewire 1.x skipped the integrity check when an update request omitted `serverMemo.checksum`, so a client could
+    forge component state and fingerprints
+    ([GHSA-jhmg-c9pm-87m6](https://github.com/magewirephp/magewire/security/advisories/GHSA-jhmg-c9pm-87m6)).
+    Magewire 1.13.4 rejects such a request as corrupt. Upgrade 1.x installations to 1.13.4 or later:
+
+    ```shell
+    composer update magewirephp/magewire:1.13.4 --with-all-dependencies
+    ```
+
+Public properties are browser-controlled state. Magewire 3.7 does not provide a documented locked-property attribute,
 so do not rely on an identifier being absent from the template or lacking `wire:model`. Reload sensitive entities in
 the action, validate the current user against the exact target, and keep authorization in the service that performs
 the write.
@@ -107,6 +120,7 @@ lockfiles and deployment images as well as `composer.json`.
 
 | Advisory | Severity | Affected | Fixed |
 |---|---|---|---|
+| [GHSA-jhmg-c9pm-87m6](https://github.com/magewirephp/magewire/security/advisories/GHSA-jhmg-c9pm-87m6): snapshot integrity check skipped when the checksum is omitted | High | 1.13.3 and earlier | 1.13.4 |
 | [GHSA-64j9-rg74-hqc7](https://github.com/magewirephp/magewire/security/advisories/GHSA-64j9-rg74-hqc7): browser access to framework component methods | High | 3.0.0 – 3.7.1 | 3.7.2 |
 
 ## CSP

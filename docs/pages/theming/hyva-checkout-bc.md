@@ -25,6 +25,12 @@ The package requires `magewirephp/magewire-hyva-theme` and Hyvä Checkout. Its s
     listener need a public action of their own. See
     [Upgrade notes](../getting-started/releases/upgrade-notes.md#371-to-372).
 
+!!! danger "Still running checkout on Magewire 1.x?"
+    Stores that have not moved Hyvä Checkout to Magewire 3 must install Magewire 1.13.4, which fixes
+    [GHSA-jhmg-c9pm-87m6](https://github.com/magewirephp/magewire/security/advisories/GHSA-jhmg-c9pm-87m6) (High) in
+    1.13.3 and earlier. Run `composer show magewirephp/magewire` to check the installed version. See
+    [Security advisories](../advanced/security.md#security-advisories).
+
 !!! warning "Behavior change in 3.1.0"
     In 3.0.0, the core layout resolver wrote an explicit `false` value before the package checked for an unset
     one, so the container fallback never enabled BC. From 3.1.0, a newly mounted component without an attribute

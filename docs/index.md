@@ -1,6 +1,24 @@
 # Magewire PHP 3
 
-!!! danger "Security release: upgrade to Magewire 3.7.2 or later"
+!!! danger "Security release for Magewire 1.x: upgrade to 1.13.4"
+    Security advisory
+    [GHSA-jhmg-c9pm-87m6](https://github.com/magewirephp/magewire/security/advisories/GHSA-jhmg-c9pm-87m6)
+    (High) affects Magewire 1.13.3 and earlier. An anonymous visitor could skip the component snapshot integrity check,
+    tamper with component state, and reach components that were not rendered on their page. Magewire 3 is not affected.
+
+    Upgrade every Magewire 1.x environment to 1.13.4, including production, staging, development, local, demo, and test
+    installations. Agencies should also check client projects, lockfiles, and deployment images.
+
+    ```shell
+    composer update magewirephp/magewire:1.13.4 --with-all-dependencies
+    composer show magewirephp/magewire
+    ```
+
+    No component changes are needed. Magewire 1.x only receives security fixes; plan an
+    [upgrade to Magewire 3](pages/getting-started/upgrade.md).
+
+!!! danger "Security release: upgrade to Magewire 3.7.2"
+
     Security advisory
     [GHSA-64j9-rg74-hqc7](https://github.com/magewirephp/magewire/security/advisories/GHSA-64j9-rg74-hqc7)
     (High) affects Magewire 3.0.0 through 3.7.1. A visitor who can load a page with a Magewire component could call
