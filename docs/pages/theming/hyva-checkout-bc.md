@@ -12,6 +12,11 @@ The package requires `magewirephp/magewire-hyva-theme` and Hyvä Checkout. Its s
 | 3.1.0 | `>=3.7` |
 | 3.1.1 | `~3.7.1` |
 
+!!! warning "No release accepts Magewire 3.8 yet"
+    `~3.7.1` allows Magewire 3.7.x only. Keep checkout projects on Magewire 3.7.2 until a package release accepts 3.8,
+    and do not let Composer downgrade this package to 3.1.0 to install 3.8.0. See
+    [Upgrade notes](../getting-started/releases/upgrade-notes.md#372-to-380).
+
 !!! danger "Magewire 3.7.2 security release"
     Every package release above accepts Magewire 3.7.2, which fixes
     [GHSA-64j9-rg74-hqc7](https://github.com/magewirephp/magewire/security/advisories/GHSA-64j9-rg74-hqc7).

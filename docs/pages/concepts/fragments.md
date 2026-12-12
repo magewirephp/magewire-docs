@@ -132,6 +132,9 @@ Two things happen:
    exception and returns the raw fragment output; only an empty-fragment failure returns an empty string. Validation
    therefore reports malformed markup but does not sanitize or suppress it.
 2. **`getScriptCode()`** gives modifiers access to *just the inline code*: useful for hashing (CSP) or linting.
+   It returns the text between the tags exactly as rendered, including leading and trailing whitespace, because a
+   CSP hash must match the script byte for byte. Before Magewire 3.8.0 it trimmed that text, so on full-page-cacheable
+   pages a browser enforcing CSP blocked Magewire's inline scripts.
 
 Because `Script` extends `Html`, it inherits `withAttribute` / `withAttributes`, so a modifier can drop a `nonce="..."` onto the root `<script>` tag without rewriting the output string.
 

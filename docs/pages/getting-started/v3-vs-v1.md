@@ -57,7 +57,7 @@ runtime.
   properties), `memo` (reconstruction metadata: name, id, resolver accessor, layout handles, feature
   flags) and a **checksum** that's verified on every update to reject tampering.
 - **Synthesizers.** Non-scalar property values are dehydrated/hydrated by **synthesizers** (arrays,
-  `\stdClass`, and backed enums). A DataObject synth is registered, but its Magewire 3.7 array-cast implementation
+  `\stdClass`, and backed enums). A DataObject synth is registered, but its Magewire 3.8 array-cast implementation
   does not guarantee a correct round trip. Custom synths register via DI.
 
 ## 3. Templates
@@ -78,6 +78,7 @@ runtime.
 | All public props | `getPublicProperties()` | `all()` |
 | Component id | public `$id` | `id()` / `getId()` |
 | Skip render | `canRender()` | `skipRender()` |
+| Redirect to a route | `redirect($path, $params)` | `redirectRoute($route, $params)` |
 | Switch template | `switchTemplate()` | template resolution / render control |
 | Browser event | `dispatchBrowserEvent()` | unified `dispatch()` |
 | Errors/validation | `error()`, `getErrors()`, `hasErrors()`, `clearErrors()` | reworked (the upstream `#[Validate]` validation feature is **not active** in Magewire today) |
@@ -136,7 +137,7 @@ Capabilities that did not exist, or were not formalised, in V1:
   (head-injection strategy, admin resolver/route).
 - **Structured block arguments**: `magewire:{group}:{key}` collects grouped arguments, including named
   `mount` arguments. The parser also collects `magewire.*` into an internal public subset, but Magewire
-  3.7 does not assign that subset to component properties.
+  3.8 does not assign that subset to component properties.
 
 ## 8. Tooling, platform & docs
 

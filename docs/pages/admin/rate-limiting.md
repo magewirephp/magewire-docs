@@ -15,4 +15,4 @@ The request variant rejects before component reconstruction. Magewire's generic 
 
 Throttling reduces request volume but does not replace Magento ACL checks, admin-session validation, form-key verification, or authorization inside component actions. Use infrastructure-level protection for login and broad abuse controls, then use Magewire throttling for update traffic.
 
-The component variant is fixed at 4 attempts per 5 seconds in Magewire 3.7. The request variant exposes configurable maximum attempts, decay seconds, and shared or isolated scope. There is no per-component rate-limit attribute in this release.
+The component variant is fixed at 4 attempts per 5 seconds in Magewire 3.8. The request variant exposes configurable maximum attempts, decay seconds, and shared or isolated scope. There is no per-component rate-limit attribute in this release.

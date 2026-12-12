@@ -51,6 +51,10 @@ The `LayoutResolver` reads this attribute when it constructs the component and w
 an internal per-component flag (`magewire:bc` in the component's data store). The browser shims and lifecycle
 argument adapter key off that flag. Deprecated PHP helpers and the registered server-side BC Feature remain present.
 
+Since Magewire 3.8.0, a subclass inherits the attribute from its nearest parent class that declares it, including
+`enabled: false`. Declare the attribute on the subclass to override it. A Magento plugin on the component class no
+longer hides the attribute either: Magewire reads it from your class, not from the generated interceptor.
+
 ### Programmatic toggle
 
 From a [Component Hook](../advanced/architecture/component-hooks.md) or a Feature that needs to
@@ -91,13 +95,42 @@ BC enabling activates several adaptations, on both the PHP and JavaScript sides.
   Error, BrowserEvent, Request and View concerns. These exist on every component, but are only
   meaningful to code written against the old API.
 - **Snapshot effects.** The `SupportMagewireBackwardsCompatibility` Feature is registered at sort order `99100`.
-  In Magewire 3.7 it has no `skip()` guard, so it initializes for every component. It rebuilds V1-style request data
+  In Magewire 3.8 it has no `skip()` guard, so it initializes for every component. It rebuilds V1-style request data
   on `hydrate()` and pushes a `bc` effect containing the property-path map on `dehydrate()`. The component flag
   controls whether the browser shim applies V1 behavior.
 - **Lifecycle-hook argument adaptation.** For BC-enabled components only, a plugin on the lifecycle
   feature rewrites V1 hook call signatures to their V3 form before dispatch: for example the
   argument order of `updatingFoo()` / `updatedFoo()`. V1 hook methods keep being called correctly
   without you rewriting their signatures.
+
+### Deprecated V1 helpers
+
+These V1 methods exist on every component, with or without the attribute. Since Magewire 3.8.0 they behave as they
+did in V1:
+
+- **`emit()` and its variants.** `emit()`, `emitUp()`, `emitSelf()`, `emitTo()`, `emitToRefresh()`, and
+  `emitToRefreshUp()` pass every argument after the event name (and target) to the listener. A single array is passed
+  as the listener's arguments, and a single other value, `null` included, as its only argument:
+
+    ```php
+    $this->emit('cart-updated', 'foo', 'bar');      // listener receives 'foo', 'bar'
+    $this->emit('cart-updated', ['qty' => 2]);       // listener receives qty: 2
+    $this->emitTo('checkout.shipping.methods', 'shipping-updated');
+    ```
+
+    `emitTo()` and `emitToRefresh()` target a component by its layout block name. See
+    [Target one component](events.md#target-one-component).
+
+- **`dispatchBrowserEvent()`.** Core keeps each call in a legacy queue with its original `event` and `data`, and
+  `getBrowserEvents()` returns that queue to a companion package. The browser handler that delivers it with V1's
+  `event.detail` shape is not part of `magewirephp/magewire-hyva-theme` 3.1.2; until a later release ships it, the
+  calls do not reach the browser. Use `dispatch()` instead. See
+  [Upgrade notes](../getting-started/releases/upgrade-notes.md#legacy-browser-events).
+- **`redirect($path, $params)`.** An array as the second argument resolves a Magento route. Use
+  [`redirectRoute()`](../features/redirects.md#redirect-to-a-magento-route) in new code.
+- **`skipRender(false)`.** A strict `false` cancels an earlier `skipRender()` call in the same request, so the
+  component renders. `skipRender()` without an argument, with `null`, or with replacement HTML is unchanged. Decide
+  whether to render before calling `skipRender()` in new code.
 
 <a id="javascript-side-theme-shim"></a>
 

@@ -56,12 +56,14 @@ A subpackage's minor version does not follow core's. The `magewirephp/magewire` 
 | `magewirephp/magewire-admin` | 3.0.0 | `^3.0` | |
 
 Every listed release accepts the 3.7.2 security release. `magewirephp/magewire-hyva-checkout` 3.1.1 caps core below
-3.8, so a later core minor release needs a matching checkout release. Because the checkout package accepts any Hyvä
-theme package version, require `magewirephp/magewire-hyva-theme` 3.1.2 or later explicitly alongside Magewire 3.7;
-older theme releases ship notifier styles written for the 3.6 markup.
+3.8, so it does not install with Magewire 3.8.0; Hyvä Checkout projects stay on 3.7.2 until a checkout release accepts
+3.8. The theme and admin packages accept 3.8.0. Because the checkout package accepts any Hyvä theme package version,
+require `magewirephp/magewire-hyva-theme` 3.1.2 or later explicitly alongside Magewire 3.7 or later; older theme
+releases ship notifier styles written for the 3.6 markup. See
+[Upgrade notes](releases/upgrade-notes.md#372-to-380) before moving to 3.8.0.
 
 ## PHP version support
 
-The `php` constraint in the tagged package's `composer.json` is authoritative. Magewire 3.7 requires PHP 8.2 or newer, while the production-build matrix verifies selected Magento and Mage-OS releases on PHP 8.2 through 8.5.
+The `php` constraint in the tagged package's `composer.json` is authoritative. Magewire 3.8 requires PHP 8.2 or newer, while the production-build matrix verifies selected Magento and Mage-OS releases on PHP 8.2 through 8.5.
 
 A future release may raise the minimum when ecosystem compatibility or language support requires it. Check Composer constraints and the repository's production-build workflow before planning an upgrade; do not infer support solely from PHP's general support calendar.
